@@ -2,6 +2,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+
+from app.api.routes import router
 from app.database.neo4j import close, connect, get_driver
 
 
@@ -17,6 +19,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     lifespan=lifespan,
 )
+
+app.include_router(router)
 
 
 @app.get("/health")
