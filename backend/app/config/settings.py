@@ -7,6 +7,13 @@ class Settings(BaseSettings):
     neo4j_password: str
     neo4j_database: str
 
+    secret_key: str
+    algorithm: str
+    access_token_expire_minutes: int
+
+    demo_username: str
+    demo_password: str
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore",
