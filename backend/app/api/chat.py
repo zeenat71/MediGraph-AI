@@ -1,5 +1,7 @@
 from fastapi import APIRouter
 
+from app.llm.llm_client import llm
+
 router = APIRouter()
 
 
@@ -9,17 +11,19 @@ def get_models():
         "object": "list",
         "data": [
             {
-                "id": "medigraph-ai",
+                "id": "llama-3.1-8b-instant",
                 "object": "model",
-                "owned_by": "MediGraph-AI"
+                "owned_by":"Groq",
             }
-        ]
+        ],
     }
 
 
 @router.post("/v1/chat/completions")
 def chat_completion(request: dict):
     user_message = request["messages"][-1]["content"]
+
+    response = llm.invoke(user_message)
 
     return {
         "id": "chatcmpl-medigraph",
@@ -29,8 +33,8 @@ def chat_completion(request: dict):
                 "index": 0,
                 "message": {
                     "role": "assistant",
-                    "content": f"You asked: {user_message}"
-                }
+                    "content": response.content,
+                },
             }
-        ]
+        ],
     }
