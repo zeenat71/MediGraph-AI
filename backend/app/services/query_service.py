@@ -192,13 +192,30 @@ def build_tool_description():
 
         <rule>
             For drug side effects, use:
-            (:Drug)-[:HAS_SIDE_EFFECT]->(:SideEffect)
+            (d:Drug)-[:HAS_SIDE_EFFECT]->(s:SideEffect)
         </rule>
 
         <rule>
-            When retrieving side effects of a drug, start from
-            the Drug node and traverse HAS_SIDE_EFFECT toward
-            the SideEffect node.
+            Relationships must be written inside MATCH or OPTIONAL MATCH
+            patterns. Never write a relationship pattern such as
+            d-[:HAS_SIDE_EFFECT]->(s) inside a WHERE clause.
+        </rule>
+
+        <rule>
+            Use valid Cypher syntax. Node labels must use a normal colon,
+            for example (d:Drug), never (d\:Drug).
+            Do not escape the colon between a variable and a label.
+        </rule>
+
+        <rule>
+            Relationship types must also use a normal colon,
+            for example [:HAS_SIDE_EFFECT], never [\:HAS_SIDE_EFFECT].
+        </rule>
+
+        <rule>
+            When retrieving side effects of a drug, start from the
+            Drug node and traverse HAS_SIDE_EFFECT toward the
+            SideEffect node.
         </rule>
 
         <rule>
@@ -209,15 +226,71 @@ def build_tool_description():
         </rule>
 
         <rule>
-            Use toLower() for case-insensitive string matching.
+            Use toLower() with CONTAINS for simple case-insensitive
+            keyword matching when appropriate.
         </rule>
 
         <rule>
-            Prefer LIMIT 100 for queries that may return
-            many results.
+            When using OR conditions together with other conditions,
+            always use parentheses to make the logical grouping explicit.
+        </rule>
+
+        <rule>
+            Prefer LIMIT 100 for queries that may return many results.
         </rule>
 
     </cypher_rules>
+
+    <valid_examples>
+
+        <example>
+            User asks for side effects of a drug.
+        </example>
+
+        <cypher>
+            MATCH (d:Drug)-[:HAS_SIDE_EFFECT]->(s:SideEffect)
+            WHERE toLower(d.name) = 'panadol'
+            RETURN s.preferred_name, s.synonyms, s.umls_id, s.umls_meddra
+            LIMIT 100
+        </cypher>
+
+        <example>
+            User asks whether a drug is associated with dizziness
+            or vomiting.
+        </example>
+
+        <cypher>
+            MATCH (d:Drug)-[:HAS_SIDE_EFFECT]->(s:SideEffect)
+            WHERE toLower(d.name) = 'panadol'
+              AND (
+                  toLower(s.preferred_name) CONTAINS 'dizziness'
+                  OR toLower(s.preferred_name) CONTAINS 'vomiting'
+              )
+            RETURN s.preferred_name, s.synonyms, s.umls_id, s.umls_meddra
+            LIMIT 100
+        </cypher>
+
+    </valid_examples>
+
+    <invalid_examples>
+
+        <example>
+            Never generate:
+            MATCH (d\:Drug), (s\:SideEffect)
+        </example>
+
+        <example>
+            Never generate:
+            WHERE d-[:HAS_SIDE_EFFECT]->(s)
+        </example>
+
+        <example>
+            Never generate:
+            WHERE d-[:HAS_SIDE_EFFECT]->(s)
+            AND s.preferred_name = 'dizziness'
+        </example>
+
+    </invalid_examples>
 
 </knowledge_graph>
 """
